@@ -1,0 +1,1038 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Stand-in for the yearly damage tables that the repo's %csv_data macro
+5             builds from the council's CSV reports (damage.d92 ... damage.d110).
+6             Same columns as the macro's KEEP list; a few invented rows per year. */
+7          libname damage '.';
+NOTE: Library DAMAGE assigned path=..
+8          %macro mock_years;
+9          %do y=92 %to 110;
+10         data damage.d&y.;
+11         length COUNTY $12 DISASTER $30 MONTH $10 CROP $30 CROP_TYPE $12 CROP_GROUP $40 CROP_CLASS $40 BOTANICAL_NAME $40;
+12         do i=1 to 4;
+13           YEAR=&y.+1911;
+14           COUNTY=scan('Yunlin Tainan Hualien Penghu',i,' ');
+15           DISASTER=scan('乾旱及高溫 強風及豪雨 寒流 颱風',i,' ');
+16           MONTH=put(i*3,z2.);
+17           CROP='Rice'; CROP_TYPE='Temporary'; CROP_GROUP='Cereals'; CROP_CLASS='Rice'; BOTANICAL_NAME='Oryza_sativa';
+18           FIELD_AREA=2*i+&y.-90;
+19           DAMAGED_PERCENTAGE=10*i;
+20           DAMAGED_AREA=FIELD_AREA*DAMAGED_PERCENTAGE/100;
+21           EST_LOSS_Q=1000*i;
+22           EST_LOSS_V=5000*i;
+23           output;
+24         end;
+25         drop i;
+26         run;
+27         %end;
+28         %mend;
+29         %mock_years;
+NOTE: DATA DAMAGE.D92
+
+
+NOTE: The data set DAMAGE.D92 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D93
+
+
+NOTE: The data set DAMAGE.D93 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D94
+
+
+NOTE: The data set DAMAGE.D94 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D95
+
+
+NOTE: The data set DAMAGE.D95 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D96
+
+
+NOTE: The data set DAMAGE.D96 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D97
+
+
+NOTE: The data set DAMAGE.D97 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D98
+
+
+NOTE: The data set DAMAGE.D98 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D99
+
+
+NOTE: The data set DAMAGE.D99 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D100
+
+
+NOTE: The data set DAMAGE.D100 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D101
+
+
+NOTE: The data set DAMAGE.D101 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D102
+
+
+NOTE: The data set DAMAGE.D102 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D103
+
+
+NOTE: The data set DAMAGE.D103 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D104
+
+
+NOTE: The data set DAMAGE.D104 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D105
+
+
+NOTE: The data set DAMAGE.D105 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D106
+
+
+NOTE: The data set DAMAGE.D106 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D107
+
+
+NOTE: The data set DAMAGE.D107 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D108
+
+
+NOTE: The data set DAMAGE.D108 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D109
+
+
+NOTE: The data set DAMAGE.D109 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA DAMAGE.D110
+
+
+NOTE: The data set DAMAGE.D110 has 4 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+30
+31         libname damage '.';
+NOTE: Library DAMAGE assigned path=..
+32
+33         data all;set damage.d92-damage.d110;run;
+NOTE: DATA WORK.ALL
+
+
+NOTE: There were 4 observations read from the data set DAMAGE.D92.
+NOTE: There were 4 observations read from the data set DAMAGE.D93.
+NOTE: There were 4 observations read from the data set DAMAGE.D94.
+NOTE: There were 4 observations read from the data set DAMAGE.D95.
+NOTE: There were 4 observations read from the data set DAMAGE.D96.
+NOTE: There were 4 observations read from the data set DAMAGE.D97.
+NOTE: There were 4 observations read from the data set DAMAGE.D98.
+NOTE: There were 4 observations read from the data set DAMAGE.D99.
+NOTE: There were 4 observations read from the data set DAMAGE.D100.
+NOTE: There were 4 observations read from the data set DAMAGE.D101.
+NOTE: There were 4 observations read from the data set DAMAGE.D102.
+NOTE: There were 4 observations read from the data set DAMAGE.D103.
+NOTE: There were 4 observations read from the data set DAMAGE.D104.
+NOTE: There were 4 observations read from the data set DAMAGE.D105.
+NOTE: There were 4 observations read from the data set DAMAGE.D106.
+NOTE: There were 4 observations read from the data set DAMAGE.D107.
+NOTE: There were 4 observations read from the data set DAMAGE.D108.
+NOTE: There were 4 observations read from the data set DAMAGE.D109.
+NOTE: There were 4 observations read from the data set DAMAGE.D110.
+NOTE: The data set WORK.ALL has 76 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.05 seconds
+  cpu   0.05 seconds
+34         proc sort data=all out=all1 nodupkey;by YEAR DISASTER;run;
+NOTE: PROC SORT data=WORK.ALL
+
+NOTE: There were 76 observations read from the data set WORK.ALL.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.ALL1 has 76 observations and 14 variables.
+NOTE: PROC SORT statement used.
+35         data all1;set all1;
+36         by YEAR DISASTER;
+37         format n z3.;
+38         retain n 0;
+39         n=n+1;
+40         if first.YEAR then n=1;
+41         NO=put(n,z3.);
+42         DISASTER_NO=trim(YEAR)||trim(NO);
+43         run;
+NOTE: DATA WORK.ALL1
+
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+      42:18
+
+NOTE: There were 76 observations read from the data set WORK.ALL1.
+NOTE: The data set WORK.ALL1 has 76 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+44
+45         data alld;
+46         format START mmddyy10. END mmddyy10. EVENT_NAME $20.
+47         CROP_DISASTER1 $30. CROP_DISASTER2 $30.;
+48         set all1;
+49         /*crop disaster*/
+50         if find(DISASTER,"乾旱")^=0 and find(DISASTER,"高溫")^=0 then CROP_DISASTER1="Drought";
+51         if find(DISASTER,"乾旱")^=0 and find(DISASTER,"高溫")^=0 then CROP_DISASTER2="High_temperature";
+52         if find(DISASTER,"冰雹")^=0 and find(DISASTER,"龍捲風")^=0 then CROP_DISASTER1="Tornado";
+53         if find(DISASTER,"冰雹")^=0 and find(DISASTER,"龍捲風")^=0 then CROP_DISASTER2="Hail";
+54         if find(DISASTER,"強風")^=0 and find(DISASTER,"豪雨")^=0 then CROP_DISASTER1="Strong_wind";
+55         if find(DISASTER,"強風")^=0 and find(DISASTER,"豪雨")^=0 then CROP_DISASTER2="Extremely_heavy_rain";
+56         if find(DISASTER,"強風")^=0 and find(DISASTER,"冰雹")^=0 then CROP_DISASTER1="Strong_wind";
+57         if find(DISASTER,"強風")^=0 and find(DISASTER,"冰雹")^=0 then CROP_DISASTER2="Hail";
+58         if find(DISASTER,"瞬間風")^=0 and find(DISASTER,"高溫")^=0 then CROP_DISASTER1="Gust_wind";
+59         if find(DISASTER,"瞬間風")^=0 and find(DISASTER,"高溫")^=0 then CROP_DISASTER2="High_temperature";
+60         if find(DISASTER,"泰利")^=0 and find(DISASTER,"豪雨")^=0 then CROP_DISASTER1="Typhoon";
+61         if find(DISASTER,"泰利")^=0 and find(DISASTER,"豪雨")^=0 then CROP_DISASTER2="Extremely_heavy_rain";
+62
+63         if CROP_DISASTER1=" " and find(DISASTER,"豪雨")^=0 then CROP_DISASTER1="Extremely_heavy_rain";
+64         else if CROP_DISASTER1=" " and find(DISASTER,"颱風")^=0 then CROP_DISASTER1="Typhoon";
+65         else if CROP_DISASTER1=" " and find(DISASTER,"寒流")^=0 then CROP_DISASTER1="Cold_wave";
+66         else if CROP_DISASTER1=" " and find(DISASTER,"地震")^=0 then CROP_DISASTER1="Earthquake";
+67         else if CROP_DISASTER1=" " and find(DISASTER,"強風")^=0 then CROP_DISASTER1="Strong_wind";
+68         else if CROP_DISASTER1=" " and find(DISASTER,"豪雨")^=0 then CROP_DISASTER1="Extremely_heavy_rain";
+69         else if CROP_DISASTER1=" " and find(DISASTER,"雷雨")^=0 then CROP_DISASTER1="Thunderstorm";
+70         else if CROP_DISASTER1=" " and find(DISASTER,"低溫")^=0 then CROP_DISASTER1="Low_temperature";
+71         else if CROP_DISASTER1=" " and find(DISASTER,"冰雹")^=0 then CROP_DISASTER1="Hail";
+72         else if CROP_DISASTER1=" " and find(DISASTER,"龍捲風")^=0 then CROP_DISASTER1="Tornado";
+73         else if CROP_DISASTER1=" " and find(DISASTER,"熱帶低壓")^=0 then CROP_DISASTER1="Tropical_depression";
+74         else if CROP_DISASTER1=" " and find(DISASTER,"西南氣流")^=0 then CROP_DISASTER1="Southwesterly_flow";
+75         else if CROP_DISASTER1=" " and find(DISASTER,"乾旱")^=0 then CROP_DISASTER1="Drought";
+76         else if CROP_DISASTER1=" " and find(DISASTER,"旱災")^=0 then CROP_DISASTER1="Drought";
+77         else if CROP_DISASTER1=" " and find(DISASTER,"高溫")^=0 then CROP_DISASTER1="High_temperature";
+78         else if CROP_DISASTER1=" " and find(DISASTER,"雨害")^=0 then CROP_DISASTER1="Rain_damage";
+79         else if CROP_DISASTER1=" " and find(DISASTER,"霪雨")^=0 then CROP_DISASTER1="Continuous_rain";
+80         else if CROP_DISASTER1=" " and find(DISASTER,"鋒面")^=0 then CROP_DISASTER1="Front";
+81         else if CROP_DISASTER1=" " and find(DISASTER,"氣候異常")^=0 then CROP_DISASTER1="Unusual_climate";
+82         else if CROP_DISASTER1=" " and find(DISASTER,"大雨")^=0 then CROP_DISASTER1="Heavy_rain";
+83         else if CROP_DISASTER1=" " and find(DISASTER,"焚風")^=0 then CROP_DISASTER1="Foehn";
+84         else if CROP_DISASTER1=" " and find(DISASTER,"霜害")^=0 then CROP_DISASTER1="Frost";
+85         else if CROP_DISASTER1=" " and find(DISASTER,"怪風")^=0 then CROP_DISASTER1="Unusual_wind";
+86         else if CROP_DISASTER1=" " and find(DISASTER,"瞬間風")^=0 then CROP_DISASTER1="Gust_wind";
+87         else if CROP_DISASTER1=" " and find(DISASTER,"高接梨穗嫁接")^=0 then CROP_DISASTER1="Grafting_pear_damage";
+88         else if CROP_DISASTER1=" " and find(DISASTER,"病蟲害")^=0 then CROP_DISASTER1="Pest";
+89         else if CROP_DISASTER1=" " and find(DISASTER,"震災")^=0 then CROP_DISASTER1="Earthquake";
+90
+91         /*disaster group*/
+92         DISASTER_GROUP='Natural_disaster';
+93
+94         /*disaster sub-group*/
+95         if CROP_DISASTER1 in ('Drought') then DISASTER_SUB_GROUP1='Climatological';
+96         else if CROP_DISASTER1 in ('Earthquake') then DISASTER_SUB_GROUP1='Geophysical';
+97         else if CROP_DISASTER1 in ('Pest') then DISASTER_SUB_GROUP1='Biological';
+98         else if CROP_DISASTER1 not in (' ','Grafting_pear_damage','Foehn','Unusual_climate')
+99         then DISASTER_SUB_GROUP1='Meteorological';
+100
+101        if CROP_DISASTER2 in ('Drought') then DISASTER_SUB_GROUP2='Climatological';
+102        else if CROP_DISASTER2 in ('Earthquake') then DISASTER_SUB_GROUP2='Geophysical';
+103        else if CROP_DISASTER2 in ('Pest') then DISASTER_SUB_GROUP2='Biological';
+104        else if CROP_DISASTER2 not in (' ','Grafting_pear_damage','Foehn','Unusual_climate')
+105        then DISASTER_SUB_GROUP2='Meteorological';
+106
+107        /*disaster main type*/
+108        if CROP_DISASTER1 in ('Cold_wave','Front','Frost','High_temperature','Low_temperature')
+109        then DISASTER_MAIN_TYPE1='Extreme_temperature';
+110        else if CROP_DISASTER1 in ('Earthquake') then DISASTER_MAIN_TYPE1='Earthquake';
+111        else if CROP_DISASTER1 in ('Drought') then DISASTER_MAIN_TYPE1='Drought';
+112        else if CROP_DISASTER1 not in (' ','Grafting_pear_damage','Foehn','Unusual_climate','Pest')
+113        then DISASTER_MAIN_TYPE1='Storm';
+114
+115        if CROP_DISASTER2 in ('Cold_wave','Front','Frost','High_temperature','Low_temperature')
+116        then DISASTER_MAIN_TYPE2='Extreme_temperature';
+117        else if CROP_DISASTER2 in ('Earthquake') then DISASTER_MAIN_TYPE2='Earthquake';
+118        else if CROP_DISASTER2 in ('Drought') then DISASTER_MAIN_TYPE2='Drought';
+119        else if CROP_DISASTER2 not in (' ','Grafting_pear_damage','Foehn','Unusual_climate','Pest')
+120        then DISASTER_MAIN_TYPE2='Storm';
+121
+122        /*disaster sub-type*/
+123        if CROP_DISASTER1 in ('Frost') then DISASTER_SUB_TYPE1='Severe_winter_conditions';
+124        else if CROP_DISASTER1 in ('Earthquake') then DISASTER_SUB_TYPE1='Ground_movement';
+125        else if CROP_DISASTER1 in ('Cold_wave','Front','Low_temperature') then DISASTER_SUB_TYPE1='Cold_wave';
+126        else if CROP_DISASTER1 in ('High_temperature') then DISASTER_SUB_TYPE1='Heat_wave';
+127        else if CROP_DISASTER1 in ('Tropical_depression','Typhoon') then DISASTER_SUB_TYPE1='Tropical_storm';
+128        else if CROP_DISASTER1 not in (' ','Grafting_pear_damage','Foehn','Unusual_climate','Pest','Drought')
+129        then DISASTER_SUB_TYPE1='Convective_storm';
+130
+131        if CROP_DISASTER2 in ('Frost') then DISASTER_SUB_TYPE2='Severe_winter_conditions';
+132        else if CROP_DISASTER2 in ('Earthquake') then DISASTER_SUB_TYPE2='Ground_movement';
+133        else if CROP_DISASTER2 in ('Cold_wave','Front','Low_temperature') then DISASTER_SUB_TYPE2='Cold_wave';
+134        else if CROP_DISASTER2 in ('High_temperature') then DISASTER_SUB_TYPE2='Heat_wave';
+135        else if CROP_DISASTER2 in ('Tropical_depression','Typhoon') then DISASTER_SUB_TYPE2='Tropical_storm';
+136        else if CROP_DISASTER2 not in (' ','Grafting_pear_damage','Foehn','Unusual_climate','Pest','Drought')
+137        then DISASTER_SUB_TYPE2='Convective_storm';
+138
+139        /*disaster sub-sub-type*/
+140        if CROP_DISASTER1 in ('Thunderstorm') then DISASTER_SUB_SUB_TYPE1='Thunderstorm';
+141        else if CROP_DISASTER1 in ('Tornado') then DISASTER_SUB_SUB_TYPE1='Tornado';
+142        else if CROP_DISASTER1 in ('Frost') then DISASTER_SUB_SUB_TYPE1='Frost';
+143        else if CROP_DISASTER1 in ('Hail') then DISASTER_SUB_SUB_TYPE1='Hail';
+144        else if CROP_DISASTER1 in ('Gust_wind','Strong_wind','Unusual_wind') then DISASTER_SUB_SUB_TYPE1='Wind';
+145        else if CROP_DISASTER1 not in (' ','Grafting_pear_damage','Foehn','Unusual_climate','Pest','Drought',
+146        'Cold_wave','Low_temperature','Earthquake','Front','High_temperature','Tropical_depression','Typhoon')
+147        then DISASTER_SUB_SUB_TYPE1='Rain';
+148
+149        if CROP_DISASTER2 in ('Thunderstorm') then DISASTER_SUB_SUB_TYPE2='Thunderstorm';
+150        else if CROP_DISASTER2 in ('Tornado') then DISASTER_SUB_SUB_TYPE2='Tornado';
+151        else if CROP_DISASTER2 in ('Frost') then DISASTER_SUB_SUB_TYPE2='Frost';
+152        else if CROP_DISASTER2 in ('Hail') then DISASTER_SUB_SUB_TYPE2='Hail';
+153        else if CROP_DISASTER2 in ('Gust_wind','Strong_wind','Unusual_wind') then DISASTER_SUB_SUB_TYPE2='Wind';
+154        else if CROP_DISASTER2 not in (' ','Grafting_pear_damage','Foehn','Unusual_climate','Pest','Drought',
+155        'Cold_wave','Low_temperature','Earthquake','Front','High_temperature','Tropical_depression','Typhoon')
+156        then DISASTER_SUB_SUB_TYPE2='Rain';
+157
+158        /*event start date from original data*/
+159        if substr(DISASTER,1,16)='5月下旬至6月上旬' then START=mdy(05,21,YEAR);
+160        else if substr(DISASTER,1,7)='9月30日' then START=mdy(substr(DISASTER,1,1),substr(DISASTER,4,2),YEAR);
+161        else if substr(DISASTER,1,23)='109年1230及110年1月上旬' then START=mdy(12,30,2020);
+162        else if substr(DISASTER,1,7)='11~12月' then START=mdy(11,01,YEAR);
+163        else if substr(DISASTER,1,5)='1-2月' then START=mdy(01,01,YEAR);
+164        else if substr(DISASTER,1,5)='1~2月' then START=mdy(01,01,YEAR);
+165        else if substr(DISASTER,1,5)='1~3月' then START=mdy(01,01,YEAR);
+166        else if substr(DISASTER,1,6)='1～2月' then START=mdy(01,01,YEAR);
+167        else if substr(DISASTER,1,5)='2~3月' then START=mdy(02,01,YEAR);
+168        else if substr(DISASTER,1,5)='3~4月' then START=mdy(03,01,YEAR);
+169        else if substr(DISASTER,1,5)='3~5月' then START=mdy(03,01,YEAR);
+170        else if substr(DISASTER,1,6)='3、4月' then START=mdy(03,01,YEAR);
+171        else if substr(DISASTER,1,8)='3月至4月' then START=mdy(03,01,YEAR);
+172        else if substr(DISASTER,1,5)='4~5月' then START=mdy(04,01,YEAR);
+173        else if substr(DISASTER,1,5)='4~6月' then START=mdy(04,01,YEAR);
+174        else if substr(DISASTER,1,6)='4月418' then START=mdy(04,18,YEAR);
+175        else if substr(DISASTER,1,5)='6~7月' then START=mdy(06,01,YEAR);
+176        else if substr(DISASTER,1,5)='6~8月' then START=mdy(06,01,YEAR);
+177        else if substr(DISASTER,1,5)='7~8月' then START=mdy(07,01,YEAR);
+178        else if substr(DISASTER,1,5)='8~9月' then START=mdy(08,01,YEAR);
+179        else if substr(DISASTER,5,5)='1-3月' then START=mdy(01,01,YEAR);
+180        else if substr(DISASTER,1,6)='9~10月' then START=mdy(09,01,YEAR);
+181        else if substr(DISASTER,1,10)='三月至四月' then START=mdy(03,01,YEAR);
+182        else if substr(DISASTER,5,8)='３至４月' then START=mdy(03,01,YEAR);
+183
+184        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('一月') then START=mdy('01','01',YEAR);
+185        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('1月') then START=mdy('01','01',YEAR);
+186        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('二月') then START=mdy('02','01',YEAR);
+187        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('2月') then START=mdy('02','01',YEAR);
+188        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('三月') then START=mdy('03','01',YEAR);
+189        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('3月') then START=mdy('03','01',YEAR);
+190        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('四月') then START=mdy('04','01',YEAR);
+191        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('4月') then START=mdy('04','01',YEAR);
+192        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('五月') then START=mdy('05','01',YEAR);
+193        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('5月') then START=mdy('05','01',YEAR);
+194        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('六月') then START=mdy('06','01',YEAR);
+195        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('6月') then START=mdy('06','01',YEAR);
+196        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('七月') then START=mdy('07','01',YEAR);
+197        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('7月') then START=mdy('07','01',YEAR);
+198        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('八月') then START=mdy('08','01',YEAR);
+199        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('8月') then START=mdy('08','01',YEAR);
+200        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('九月') then START=mdy('09','01',YEAR);
+201        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('9月') then START=mdy('09','01',YEAR);
+202        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('十月','10月') then START=mdy('10','01',YEAR);
+203        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,6) in ('十一月') then START=mdy('11','01',YEAR);
+204        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('11月') then START=mdy('11','01',YEAR);
+205        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,6) in ('十二月') then START=mdy('12','01',YEAR);
+206        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('12月') then START=mdy('12','01',YEAR);
+207        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,5) in ('年1月') then START=mdy('01','01',YEAR);
+208        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,6) in ('年12月') then START=mdy('12','01',YEAR);
+209        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,5) in ('年2月') then START=mdy('02','01',YEAR);
+210        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,5) in ('年7月') then START=mdy('07','01',YEAR);
+211        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,5) in ('年8月') then START=mdy('08','01',YEAR);
+212        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,5) in ('年3月') then START=mdy('03','01',YEAR);
+213        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,6) in ('年４月') then START=mdy('04','01',YEAR);
+214
+215        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"1月")^=0 then START=mdy(01,01,YEAR);
+216        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"1月")^=0 then START=mdy(01,11,YEAR);
+217        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"1月")^=0 then START=mdy(01,21,YEAR);
+218        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"一月")^=0 then START=mdy(01,01,YEAR);
+219        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"一月")^=0 then START=mdy(01,11,YEAR);
+220        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"一月")^=0 then START=mdy(01,21,YEAR);
+221        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"2月")^=0 then START=mdy(01,01,YEAR);
+222        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"2月")^=0 then START=mdy(01,11,YEAR);
+223        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"2月")^=0 then START=mdy(01,21,YEAR);
+224        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"二月")^=0 then START=mdy(02,01,YEAR);
+225        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"二月")^=0 then START=mdy(02,11,YEAR);
+226        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"二月")^=0 then START=mdy(02,21,YEAR);
+227        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"3月")^=0 then START=mdy(03,01,YEAR);
+228        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"3月")^=0 then START=mdy(03,11,YEAR);
+229        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"3月")^=0 then START=mdy(03,21,YEAR);
+230        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"三月")^=0 then START=mdy(03,01,YEAR);
+231        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"三月")^=0 then START=mdy(03,11,YEAR);
+232        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"三月")^=0 then START=mdy(03,21,YEAR);
+233        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"4月")^=0 then START=mdy(04,01,YEAR);
+234        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"4月")^=0 then START=mdy(04,11,YEAR);
+235        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"4月")^=0 then START=mdy(04,21,YEAR);
+236        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"四月")^=0 then START=mdy(04,01,YEAR);
+237        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"四月")^=0 then START=mdy(04,11,YEAR);
+238        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"四月")^=0 then START=mdy(04,21,YEAR);
+239        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"5月")^=0 then START=mdy(05,01,YEAR);
+240        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"5月")^=0 then START=mdy(05,11,YEAR);
+241        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"5月")^=0 then START=mdy(05,21,YEAR);
+242        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"五月")^=0 then START=mdy(05,01,YEAR);
+243        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"五月")^=0 then START=mdy(05,11,YEAR);
+244        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"五月")^=0 then START=mdy(05,21,YEAR);
+245        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"6月")^=0 then START=mdy(06,01,YEAR);
+246        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"6月")^=0 then START=mdy(06,11,YEAR);
+247        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"6月")^=0 then START=mdy(06,21,YEAR);
+248        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"六月")^=0 then START=mdy(06,01,YEAR);
+249        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"六月")^=0 then START=mdy(06,11,YEAR);
+250        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"六月")^=0 then START=mdy(06,21,YEAR);
+251        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"7月")^=0 then START=mdy(07,01,YEAR);
+252        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"7月")^=0 then START=mdy(07,11,YEAR);
+253        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"7月")^=0 then START=mdy(07,21,YEAR);
+254        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"七月")^=0 then START=mdy(07,01,YEAR);
+255        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"七月")^=0 then START=mdy(07,11,YEAR);
+256        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"七月")^=0 then START=mdy(07,21,YEAR);
+257        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"8月")^=0 then START=mdy(08,01,YEAR);
+258        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"8月")^=0 then START=mdy(08,11,YEAR);
+259        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"8月")^=0 then START=mdy(08,21,YEAR);
+260        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"八月")^=0 then START=mdy(08,01,YEAR);
+261        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"八月")^=0 then START=mdy(08,11,YEAR);
+262        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"八月")^=0 then START=mdy(08,21,YEAR);
+263        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"9月")^=0 then START=mdy(09,01,YEAR);
+264        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"9月")^=0 then START=mdy(09,11,YEAR);
+265        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"9月")^=0 then START=mdy(09,21,YEAR);
+266        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"九月")^=0 then START=mdy(09,01,YEAR);
+267        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"九月")^=0 then START=mdy(09,11,YEAR);
+268        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"九月")^=0 then START=mdy(09,21,YEAR);
+269        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"10月")^=0 then START=mdy(10,01,YEAR);
+270        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"10月")^=0 then START=mdy(10,11,YEAR);
+271        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"10月")^=0 then START=mdy(10,21,YEAR);
+272        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"十月")^=0 then START=mdy(10,01,YEAR);
+273        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"十月")^=0 then START=mdy(10,11,YEAR);
+274        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"十月")^=0 then START=mdy(10,21,YEAR);
+275        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"11月")^=0 then START=mdy(11,01,YEAR);
+276        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"11月")^=0 then START=mdy(11,11,YEAR);
+277        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"11月")^=0 then START=mdy(11,21,YEAR);
+278        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"十一月")^=0 then START=mdy(11,01,YEAR);
+279        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"十一月")^=0 then START=mdy(11,11,YEAR);
+280        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"十一月")^=0 then START=mdy(11,21,YEAR);
+281        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"12月")^=0 then START=mdy(12,01,YEAR);
+282        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"12月")^=0 then START=mdy(12,11,YEAR);
+283        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"12月")^=0 then START=mdy(12,21,YEAR);
+284        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"十二月")^=0 then START=mdy(12,01,YEAR);
+285        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"十二月")^=0 then START=mdy(12,11,YEAR);
+286        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"十二月")^=0 then START=mdy(12,21,YEAR);
+287
+288
+289        else if substr(DISASTER,1,4)='0112' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+290        else if substr(DISASTER,1,4)='0129' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+291        else if substr(DISASTER,1,4)='0206' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+292        else if substr(DISASTER,1,4)='0213' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+293        else if substr(DISASTER,1,4)='0217' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+294        else if substr(DISASTER,1,4)='0331' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+295        else if substr(DISASTER,1,4)='0406' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+296        else if substr(DISASTER,1,4)='0413' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+297        else if substr(DISASTER,1,4)='0417' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+298        else if substr(DISASTER,1,4)='0423' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+299        else if substr(DISASTER,1,4)='0424' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+300        else if substr(DISASTER,1,4)='0426' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+301        else if substr(DISASTER,1,4)='0427' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+302        else if substr(DISASTER,1,4)='0502' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+303        else if substr(DISASTER,1,3)='516' then START=mdy(substr(DISASTER,1,1),substr(DISASTER,2,2),YEAR);
+304        else if substr(DISASTER,1,4)='0517' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+305        else if substr(DISASTER,1,4)='0524' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+306        else if substr(DISASTER,1,4)='0529' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+307        else if substr(DISASTER,1,4)='0601' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+308        else if substr(DISASTER,1,4)='0603' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+309        else if substr(DISASTER,1,4)='0608' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+310        else if substr(DISASTER,1,4)='0611' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+311        else if substr(DISASTER,1,4)='0613' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+312        else if substr(DISASTER,1,4)='0701' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+313        else if substr(DISASTER,1,4)='0702' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+314        else if substr(DISASTER,1,4)='0715' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+315        else if substr(DISASTER,1,4)='0718' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+316        else if substr(DISASTER,1,4)='0719' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+317        else if substr(DISASTER,1,4)='0720' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+318        else if substr(DISASTER,1,4)='0812' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+319        else if substr(DISASTER,1,4)='0813' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+320        else if substr(DISASTER,1,4)='0823' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+321        else if substr(DISASTER,1,4)='0826' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+322        else if substr(DISASTER,1,4)='0915' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+323        else if substr(DISASTER,1,4)='1011' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+324        else if substr(DISASTER,1,4)='1230' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+325
+326        /*event start date from NCDR*/
+327        if DISASTER='0517豪雨' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+328        else if DISASTER='0601豪雨' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+329        else if DISASTER='0611豪雨' then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+330        else if DISASTER='0613豪雨' and YEAR=2017 then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+331        else if DISASTER='0613豪雨' and YEAR=2018 then START=mdy(substr(DISASTER,1,2),substr(DISASTER,3,2),YEAR);
+332        else if DISASTER='0812豪雨' then START=mdy(substr(DISASTER,1,2),10,YEAR);
+333        else if DISASTER='0823熱帶低壓水災' then START=mdy(substr(DISASTER,1,2),24,YEAR);
+334        else if DISASTER='0826西南氣流豪雨' then START=mdy(substr(DISASTER,1,2),25,YEAR);
+335        else if DISASTER='1011豪雨' then START=mdy(substr(DISASTER,1,2),11,YEAR);
+336        else if DISASTER='10月豪雨' and YEAR=2011 then START=mdy(substr(DISASTER,1,2),01,YEAR);
+337        else if DISASTER='4月豪雨' and YEAR=2006 then START=mdy(04,10,YEAR);
+338        else if DISASTER='5月中旬豪雨' and YEAR=2012 then START=mdy(05,20,YEAR);
+339        else if DISASTER='6月豪雨及泰利颱風' then START=mdy(06,10,YEAR);
+340        else if DISASTER='9月豪雨' and YEAR=2004 then START=mdy(09,07,YEAR);
+341        else if DISASTER='9月下旬豪雨' and YEAR=2010 then START=mdy(09,24,YEAR);
+342        else if DISASTER='五月豪雨' and YEAR=2020 then START=mdy(05,21,YEAR);
+343        else if DISASTER='10月柯羅莎颱風' then START=mdy(10,04,YEAR);
+344        else if DISASTER='11月米塔颱風' then START=mdy(11,26,YEAR);
+345        else if DISASTER='7月昌鴻颱風' then START=mdy(07,09,YEAR);
+346        else if DISASTER='8月帕布及梧提颱風' then START=mdy(08,07,YEAR);
+347        else if DISASTER='8月聖帕颱風' then START=mdy(08,16,YEAR);
+348        else if DISASTER='95年凱米颱風' then START=mdy(07,23,YEAR);
+349        else if DISASTER='95年碧利斯颱風' then START=mdy(07,12,YEAR);
+350        else if DISASTER='95年寶發颱風' then START=mdy(08,07,YEAR);
+351        else if DISASTER='97年卡玫基颱風' then START=mdy(07,16,YEAR);
+352        else if DISASTER='97年辛樂克颱風' then START=mdy(09,11,YEAR);
+353        else if DISASTER='97年哈格比焚風' then START=mdy(09,21,YEAR);
+354        else if DISASTER='97年鳳凰颱風' then START=mdy(07,26,YEAR);
+355        else if DISASTER='97年薔蜜颱風' then START=mdy(09,27,YEAR);
+356        else if DISASTER='98年芭瑪颱風' then START=mdy(10,03,YEAR);
+357        else if DISASTER='98年莫拉克颱風' then START=mdy(08,05,YEAR);
+358        else if DISASTER='98年蓮花颱風' then START=mdy(06,19,YEAR);
+359        else if DISASTER='9月韋帕颱風' then START=mdy(09,17,YEAR);
+360        else if DISASTER='九月杜鵑颱風' then START=mdy(08,31,YEAR);
+361        else if DISASTER='八月莫拉克颱風' then START=mdy(08,02,YEAR);
+362        else if DISASTER='十一月米勒颱風' then START=mdy(11,02,YEAR);
+363        else if DISASTER='凡那比颱風' then START=mdy(09,18,YEAR);
+364        else if DISASTER='山竹颱風' then START=mdy(09,14,YEAR);
+365        else if DISASTER='丹娜絲颱風' then START=mdy(07,17,YEAR);
+366        else if DISASTER='天兔颱風' then START=mdy(09,20,YEAR);
+367        else if DISASTER='天秤颱風' then START=mdy(08,21,YEAR);
+368        else if DISASTER='天鴿颱風' then START=mdy(08,21,YEAR);
+369        else if DISASTER='尼伯特颱風' then START=mdy(07,06,YEAR);
+370        else if DISASTER='尼莎暨海棠颱風' then START=mdy(07,28,YEAR);
+371        else if DISASTER='白鹿颱風' then START=mdy(08,23,YEAR);
+372        else if DISASTER='米克拉颱風' then START=mdy(08,10,YEAR);
+373        else if DISASTER='米塔颱風' then START=mdy(09,29,YEAR);
+374        else if DISASTER='米雷颱風外圍環流' then START=mdy(06,24,YEAR);
+375        else if DISASTER='艾利颱風' then START=mdy(08,23,YEAR);
+376        else if DISASTER='利奇馬颱風' then START=mdy(08,07,YEAR);
+377        else if DISASTER='杜鵑颱風' then START=mdy(09,27,YEAR);
+378        else if DISASTER='南修及萊羅克颱風' then START=mdy(08,30,YEAR);
+379        else if DISASTER='南瑪都颱風' and YEAR=2004 then START=mdy(12,03,YEAR);
+380        else if DISASTER='南瑪都颱風' and YEAR=2011 then START=mdy(08,27,YEAR);
+381        else if DISASTER='哈吉貝颱風外圍環流' then START=mdy(06,15,YEAR);
+382        else if DISASTER='哈格比颱風' then START=mdy(08,02,YEAR);
+383        else if DISASTER='珍珠颱風' then START=mdy(05,16,YEAR);
+384        else if DISASTER='桑達颱風' then START=mdy(05,27,YEAR);
+385        else if DISASTER='泰利颱風' then START=mdy(08,30,YEAR);
+386        else if DISASTER='海馬颱風' then START=mdy(09,12,YEAR);
+387        else if DISASTER='海棠颱風' then START=mdy(07,16,YEAR);
+388        else if DISASTER='納坦颱風' then START=mdy(10,23,YEAR);
+389        else if DISASTER='閃電颱風' then START=mdy(11,05,YEAR);
+390        else if DISASTER='馬勒卡颱風' then START=mdy(09,16,YEAR);
+391        else if DISASTER='馬莎颱風' then START=mdy(08,03,YEAR);
+392        else if DISASTER='康森颱風' then START=mdy(06,07,YEAR);
+393        else if DISASTER='敏督利颱風' then START=mdy(06,28,YEAR);
+394        else if DISASTER='梅姬颱風' and YEAR=2010 then START=mdy(10,21,YEAR);
+395        else if DISASTER='梅姬颱風' and YEAR=2016 then START=mdy(09,26,YEAR);
+396        else if DISASTER='莫蘭蒂颱風' and YEAR=2010 then START=mdy(09,09,YEAR);
+397        else if DISASTER='莫蘭蒂颱風' and YEAR=2016 then START=mdy(09,13,YEAR);
+398        else if DISASTER='麥德姆颱風' then START=mdy(07,21,YEAR);
+399        else if DISASTER='圓規颱風' then START=mdy(10,10,YEAR);
+400        else if DISASTER='瑪莉亞颱風' then START=mdy(07,09,YEAR);
+401        else if DISASTER='鳳凰颱風' then START=mdy(09,19,YEAR);
+402        else if DISASTER='潭美及康芮颱風' then START=mdy(08,20,YEAR);
+403        else if DISASTER='龍王颱風' then START=mdy(09,30,YEAR);
+404        else if DISASTER='璨樹颱風' then START=mdy(09,10,YEAR);
+405        else if DISASTER='蘇力颱風' then START=mdy(07,11,YEAR);
+406        else if DISASTER='蘇拉颱風' then START=mdy(07,30,YEAR);
+407        else if DISASTER='蘇迪勒颱風' then START=mdy(08,06,YEAR);
+408        else if substr(DISASTER,3,6)='花颱風' then START=mdy(07,30,YEAR);
+409
+410
+411        /*event end date*/
+412        if substr(DISASTER,1,7)='9月30日' then END=START;
+413        else if substr(DISASTER,1,16)='5月下旬至6月上旬' then END=mdy(06,10,YEAR);
+414        else if substr(DISASTER,1,23)='109年1230及110年1月上旬' then END=mdy(01,10,2021);
+415        else if substr(DISASTER,1,7)='11~12月' then END=mdy(12,31,YEAR);
+416        else if substr(DISASTER,1,5)='1-2月' then END=intnx('month',mdy(02,01,YEAR),0,'E');
+417        else if substr(DISASTER,1,5)='1~2月' then END=intnx('month',mdy(02,01,YEAR),0,'E');
+418        else if substr(DISASTER,1,5)='1~3月' then END=mdy(03,01,YEAR);
+419        else if substr(DISASTER,1,6)='1～2月' then END=intnx('month',mdy(02,01,YEAR),0,'E');
+420        else if substr(DISASTER,1,5)='2~3月' then END=mdy(03,31,YEAR);
+421        else if substr(DISASTER,1,5)='3~4月' then END=mdy(04,30,YEAR);
+422        else if substr(DISASTER,1,5)='3~5月' then END=mdy(05,31,YEAR);
+423        else if substr(DISASTER,1,6)='3、4月' then END=mdy(04,30,YEAR);
+424        else if substr(DISASTER,1,8)='3月至4月' then END=mdy(04,30,YEAR);
+425        else if substr(DISASTER,1,5)='4~5月' then END=mdy(05,31,YEAR);
+426        else if substr(DISASTER,1,5)='4~6月' then END=mdy(06,30,YEAR);
+427        else if substr(DISASTER,1,6)='4月418' then END=mdy(04,18,YEAR);
+428        else if substr(DISASTER,1,5)='6~7月' then END=mdy(07,31,YEAR);
+429        else if substr(DISASTER,1,5)='6~8月' then END=mdy(08,31,YEAR);
+430        else if substr(DISASTER,1,5)='7~8月' then END=mdy(08,31,YEAR);
+431        else if substr(DISASTER,1,5)='8~9月' then END=mdy(09,30,YEAR);
+432        else if substr(DISASTER,5,5)='1-3月' then END=mdy(03,31,YEAR);
+433        else if substr(DISASTER,1,6)='9~10月' then END=mdy(10,31,YEAR);
+434        else if substr(DISASTER,1,10)='三月至四月' then END=mdy(04,30,YEAR);
+435        else if substr(DISASTER,5,8)='３至４月' then END=mdy(04,30,YEAR);
+436
+437        else if substr(DISASTER,1,4)='0112' then END=START;
+438        else if substr(DISASTER,1,4)='0129' then END=START;
+439        else if substr(DISASTER,1,4)='0206' then END=START;
+440        else if substr(DISASTER,1,4)='0213' then END=START;
+441        else if substr(DISASTER,1,4)='0217' then END=START;
+442        else if substr(DISASTER,1,4)='0331' then END=START;
+443        else if substr(DISASTER,1,4)='0406' then END=START;
+444        else if substr(DISASTER,1,4)='0413' then END=START;
+445        else if substr(DISASTER,1,4)='0417' then END=START;
+446        else if substr(DISASTER,1,4)='0423' then END=START;
+447        else if substr(DISASTER,1,4)='0424' then END=START;
+448        else if substr(DISASTER,1,4)='0426' then END=START;
+449        else if substr(DISASTER,1,4)='0427' then END=START;
+450        else if substr(DISASTER,1,4)='0502' then END=START;
+451        else if substr(DISASTER,1,4)='0517' then END=START;
+452        else if substr(DISASTER,1,3)='516' then END=START;
+453        else if substr(DISASTER,1,4)='0524' then END=START;
+454        else if substr(DISASTER,1,4)='0529' then END=START;
+455        else if substr(DISASTER,1,4)='0601' then END=START;
+456        else if substr(DISASTER,1,4)='0603' then END=START;
+457        else if substr(DISASTER,1,4)='0608' then END=START;
+458        else if substr(DISASTER,1,4)='0611' then END=START;
+459        else if substr(DISASTER,1,4)='0613' then END=START;
+460        else if substr(DISASTER,1,4)='0701' then END=START;
+461        else if substr(DISASTER,1,4)='0702' then END=START;
+462        else if substr(DISASTER,1,4)='0715' then END=START;
+463        else if substr(DISASTER,1,4)='0718' then END=START;
+464        else if substr(DISASTER,1,4)='0719' then END=START;
+465        else if substr(DISASTER,1,4)='0720' then END=START;
+466        else if substr(DISASTER,1,4)='0812' then END=START;
+467        else if substr(DISASTER,1,4)='0813' then END=START;
+468        else if substr(DISASTER,1,4)='0823' then END=START;
+469        else if substr(DISASTER,1,4)='0826' then END=START;
+470        else if substr(DISASTER,1,4)='0915' then END=START;
+471        else if substr(DISASTER,1,4)='1011' then END=START;
+472        else if substr(DISASTER,1,4)='1230' then END=START;
+473
+474        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('一月') then END=intnx('month',START,0,'E');
+475        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('1月') then END=intnx('month',START,0,'E');
+476        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('二月') then END=intnx('month',START,0,'E');
+477        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('2月') then END=intnx('month',START,0,'E');
+478        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('三月') then END=intnx('month',START,0,'E');
+479        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('3月') then END=intnx('month',START,0,'E');
+480        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('四月') then END=intnx('month',START,0,'E');
+481        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('4月') then END=intnx('month',START,0,'E');
+482        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('五月') then END=intnx('month',START,0,'E');
+483        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('5月') then END=intnx('month',START,0,'E');
+484        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('六月') then END=intnx('month',START,0,'E');
+485        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('6月') then END=intnx('month',START,0,'E');
+486        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('七月') then END=intnx('month',START,0,'E');
+487        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('7月') then END=intnx('month',START,0,'E');
+488        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('八月') then END=intnx('month',START,0,'E');
+489        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('8月') then END=intnx('month',START,0,'E');
+490        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('九月') then END=intnx('month',START,0,'E');
+491        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,3) in ('9月') then END=intnx('month',START,0,'E');
+492        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('十月','10月') then END=intnx('month',START,0,'E');
+493        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,6) in ('十一月') then END=intnx('month',START,0,'E');
+494        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('11月') then END=intnx('month',START,0,'E');
+495        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,6) in ('十二月') then END=intnx('month',START,0,'E');
+496        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,1,4) in ('12月') then END=intnx('month',START,0,'E');
+497        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,5) in ('年1月') then END=intnx('month',START,0,'E');
+498        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,6) in ('年12月') then END=intnx('month',START,0,'E');
+499        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,5) in ('年2月') then END=intnx('month',START,0,'E');
+500        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,5) in ('年7月') then END=intnx('month',START,0,'E');
+501        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,5) in ('年8月') then END=intnx('month',START,0,'E');
+502        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,5) in ('年3月') then END=intnx('month',START,0,'E');
+503        else if find(DISASTER,"旬")=0 and DISASTER_SUB_TYPE1^="Tropical_storm" and substr(DISASTER,3,6) in ('年４月') then END=intnx('month',START,0,'E');
+504
+505        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"1月")^=0 then END=START+9;
+506        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"1月")^=0 then END=START+9;
+507        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"1月")^=0 then END=intnx('month',START,0,'E');
+508        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"一月")^=0 then END=START+9;
+509        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"一月")^=0 then END=START+9;
+510        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"一月")^=0 then END=intnx('month',START,0,'E');
+511        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"2月")^=0 then END=START+9;
+512        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"2月")^=0 then END=START+9;
+513        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"2月")^=0 then END=intnx('month',START,0,'E');
+514        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"二月")^=0 then END=START+9;
+515        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"二月")^=0 then END=START+9;
+516        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"二月")^=0 then END=intnx('month',START,0,'E');
+517        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"3月")^=0 then END=START+9;
+518        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"3月")^=0 then END=START+9;
+519        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"3月")^=0 then END=intnx('month',START,0,'E');
+520        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"三月")^=0 then END=START+9;
+521        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"三月")^=0 then END=START+9;
+522        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"三月")^=0 then END=intnx('month',START,0,'E');
+523        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"4月")^=0 then END=START+9;
+524        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"4月")^=0 then END=START+9;
+525        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"4月")^=0 then END=intnx('month',START,0,'E');
+526        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"四月")^=0 then END=START+9;
+527        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"四月")^=0 then END=START+9;
+528        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"四月")^=0 then END=intnx('month',START,0,'E');
+529        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"5月")^=0 then END=START+9;
+530        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"5月")^=0 then END=START+9;
+531        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"5月")^=0 then END=intnx('month',START,0,'E');
+532        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"五月")^=0 then END=START+9;
+533        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"五月")^=0 then END=START+9;
+534        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"五月")^=0 then END=intnx('month',START,0,'E');
+535        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"6月")^=0 then END=START+9;
+536        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"6月")^=0 then END=START+9;
+537        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"6月")^=0 then END=intnx('month',START,0,'E');
+538        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"六月")^=0 then END=START+9;
+539        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"六月")^=0 then END=START+9;
+540        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"六月")^=0 then END=intnx('month',START,0,'E');
+541        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"7月")^=0 then END=START+9;
+542        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"7月")^=0 then END=START+9;
+543        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"7月")^=0 then END=intnx('month',START,0,'E');
+544        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"七月")^=0 then END=START+9;
+545        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"七月")^=0 then END=START+9;
+546        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"七月")^=0 then END=intnx('month',START,0,'E');
+547        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"8月")^=0 then END=START+9;
+548        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"8月")^=0 then END=START+9;
+549        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"8月")^=0 then END=intnx('month',START,0,'E');
+550        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"八月")^=0 then END=START+9;
+551        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"八月")^=0 then END=START+9;
+552        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"八月")^=0 then END=intnx('month',START,0,'E');
+553        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"9月")^=0 then END=START+9;
+554        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"9月")^=0 then END=START+9;
+555        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"9月")^=0 then END=intnx('month',START,0,'E');
+556        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"九月")^=0 then END=START+9;
+557        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"九月")^=0 then END=START+9;
+558        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"九月")^=0 then END=intnx('month',START,0,'E');
+559        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"10月")^=0 then END=START+9;
+560        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"10月")^=0 then END=START+9;
+561        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"10月")^=0 then END=intnx('month',START,0,'E');
+562        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"十月")^=0 then END=START+9;
+563        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"十月")^=0 then END=START+9;
+564        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"十月")^=0 then END=intnx('month',START,0,'E');
+565        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"11月")^=0 then END=START+9;
+566        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"11月")^=0 then END=START+9;
+567        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"11月")^=0 then END=intnx('month',START,0,'E');
+568        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"十一月")^=0 then END=START+9;
+569        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"十一月")^=0 then END=START+9;
+570        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"十一月")^=0 then END=intnx('month',START,0,'E');
+571        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"12月")^=0 then END=START+9;
+572        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"12月")^=0 then END=START+9;
+573        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"12月")^=0 then END=intnx('month',START,0,'E');
+574        else if find(DISASTER,"上旬")^=0 and find(DISASTER,"十二月")^=0 then END=START+9;
+575        else if find(DISASTER,"中旬")^=0 and find(DISASTER,"十二月")^=0 then END=START+9;
+576        else if find(DISASTER,"下旬")^=0 and find(DISASTER,"十二月")^=0 then END=intnx('month',START,0,'E');
+577
+578        /*event end date from NCDR*/
+579        if DISASTER='0517豪雨' then END=mdy(05,20,YEAR);
+580        else if DISASTER='0601豪雨' then END=mdy(06,04,YEAR);
+581        else if DISASTER='0611豪雨' then END=mdy(06,13,YEAR);
+582        else if DISASTER='0613豪雨' and YEAR=2017 then END=mdy(06,18,YEAR);
+583        else if DISASTER='0613豪雨' and YEAR=2018 then END=mdy(06,15,YEAR);
+584        else if DISASTER='0812豪雨' then END=mdy(08,17,YEAR);
+585        else if DISASTER='0823熱帶低壓水災' then END=mdy(08,30,YEAR);
+586        else if DISASTER='0826西南氣流豪雨' then END=mdy(08,26,YEAR);
+587        else if DISASTER='1011豪雨' then END=mdy(10,15,YEAR);
+588        else if DISASTER='10月豪雨' and YEAR=2011 then END=mdy(10,01,YEAR);
+589        else if DISASTER='4月豪雨' and YEAR=2006 then END=mdy(04,11,YEAR);
+590        else if DISASTER='5月中旬豪雨' and YEAR=2012 then END=mdy(05,20,YEAR);
+591        else if DISASTER='6月豪雨及泰利颱風' then END=mdy(06,21,YEAR);
+592        else if DISASTER='9月豪雨' and YEAR=2004 then END=mdy(09,07,YEAR);
+593        else if DISASTER='9月下旬豪雨' and YEAR=2010 then END=mdy(09,24,YEAR);
+594        else if DISASTER='五月豪雨' and YEAR=2020 then END=mdy(05,28,YEAR);
+595        else if DISASTER='10月柯羅莎颱風' then END=mdy(10,07,YEAR);
+596        else if DISASTER='11月米塔颱風' then END=mdy(11,27,YEAR);
+597        else if DISASTER='7月昌鴻颱風' then END=mdy(07,11,YEAR);
+598        else if DISASTER='8月帕布及梧提颱風' then END=mdy(08,09,YEAR);
+599        else if DISASTER='8月聖帕颱風' then END=mdy(08,19,YEAR);
+600        else if DISASTER='95年凱米颱風' then END=mdy(07,26,YEAR);
+601        else if DISASTER='95年碧利斯颱風' then END=mdy(07,15,YEAR);
+602        else if DISASTER='95年寶發颱風' then END=mdy(08,09,YEAR);
+603        else if DISASTER='97年卡玫基颱風' then END=mdy(07,18,YEAR);
+604        else if DISASTER='97年辛樂克颱風' then END=mdy(09,16,YEAR);
+605        else if DISASTER='97年哈格比焚風' then END=mdy(09,23,YEAR);
+606        else if DISASTER='97年鳳凰颱風' then END=mdy(07,29,YEAR);
+607        else if DISASTER='97年薔蜜颱風' then END=mdy(09,29,YEAR);
+608        else if DISASTER='98年芭瑪颱風' then END=mdy(10,06,YEAR);
+609        else if DISASTER='98年莫拉克颱風' then END=mdy(08,10,YEAR);
+610        else if DISASTER='98年蓮花颱風' then END=mdy(06,22,YEAR);
+611        else if DISASTER='9月韋帕颱風' then END=mdy(09,19,YEAR);
+612        else if DISASTER='九月杜鵑颱風' then END=mdy(09,02,YEAR);
+613        else if DISASTER='八月莫拉克颱風' then END=mdy(08,04,YEAR);
+614        else if DISASTER='十一月米勒颱風' then END=mdy(11,03,YEAR);
+615        else if DISASTER='凡那比颱風' then END=mdy(09,20,YEAR);
+616        else if DISASTER='山竹颱風' then END=mdy(09,15,YEAR);
+617        else if DISASTER='丹娜絲颱風' then END=mdy(07,18,YEAR);
+618        else if DISASTER='天兔颱風' then END=mdy(09,22,YEAR);
+619        else if DISASTER='天秤颱風' then END=mdy(08,28,YEAR);
+620        else if DISASTER='天鴿颱風' then END=mdy(08,22,YEAR);
+621        else if DISASTER='尼伯特颱風' then END=mdy(07,09,YEAR);
+622        else if DISASTER='尼莎暨海棠颱風' then END=mdy(07,31,YEAR);
+623        else if DISASTER='白鹿颱風' then END=mdy(08,25,YEAR);
+624        else if DISASTER='米克拉颱風' then END=mdy(08,11,YEAR);
+625        else if DISASTER='米塔颱風' then END=mdy(10,01,YEAR);
+626        else if DISASTER='米雷颱風外圍環流' then END=mdy(06,25,YEAR);
+627        else if DISASTER='艾利颱風' then END=mdy(08,26,YEAR);
+628        else if DISASTER='利奇馬颱風' then END=mdy(08,10,YEAR);
+629        else if DISASTER='杜鵑颱風' then END=mdy(09,29,YEAR);
+630        else if DISASTER='南修及萊羅克颱風' then END=mdy(09,02,YEAR);
+631        else if DISASTER='南瑪都颱風' and YEAR=2004 then END=mdy(12,04,YEAR);
+632        else if DISASTER='南瑪都颱風' and YEAR=2011 then END=mdy(08,31,YEAR);
+633        else if DISASTER='哈吉貝颱風外圍環流' then END=mdy(06,15,YEAR);
+634        else if DISASTER='哈格比颱風' then END=mdy(08,04,YEAR);
+635        else if DISASTER='珍珠颱風' then END=mdy(05,18,YEAR);
+636        else if DISASTER='桑達颱風' then END=mdy(05,28,YEAR);
+637        else if DISASTER='泰利颱風' then END=mdy(09,01,YEAR);
+638        else if DISASTER='海馬颱風' then END=mdy(09,13,YEAR);
+639        else if DISASTER='海棠颱風' then END=mdy(07,20,YEAR);
+640        else if DISASTER='納坦颱風' then END=mdy(10,26,YEAR);
+641        else if DISASTER='閃電颱風' then END=mdy(11,07,YEAR);
+642        else if DISASTER='馬勒卡颱風' then END=mdy(09,18,YEAR);
+643        else if DISASTER='馬莎颱風' then END=mdy(08,06,YEAR);
+644        else if DISASTER='康森颱風' then END=mdy(06,10,YEAR);
+645        else if DISASTER='敏督利颱風' then END=mdy(07,03,YEAR);
+646        else if DISASTER='梅姬颱風' and YEAR=2010 then END=mdy(10,24,YEAR);
+647        else if DISASTER='梅姬颱風' and YEAR=2016 then END=mdy(09,28,YEAR);
+648        else if DISASTER='莫蘭蒂颱風' and YEAR=2010 then END=mdy(09,10,YEAR);
+649        else if DISASTER='莫蘭蒂颱風' and YEAR=2016 then END=mdy(09,15,YEAR);
+650        else if DISASTER='麥德姆颱風' then END=mdy(07,23,YEAR);
+651        else if DISASTER='圓規颱風' then END=mdy(10,14,YEAR);
+652        else if DISASTER='瑪莉亞颱風' then END=mdy(07,11,YEAR);
+653        else if DISASTER='鳳凰颱風' then END=mdy(09,22,YEAR);
+654        else if DISASTER='潭美及康芮颱風' then END=mdy(08,29,YEAR);
+655        else if DISASTER='龍王颱風' then END=mdy(10,03,YEAR);
+656        else if DISASTER='璨樹颱風' then END=mdy(09,13,YEAR);
+657        else if DISASTER='蘇力颱風' then END=mdy(07,13,YEAR);
+658        else if DISASTER='蘇拉颱風' then END=mdy(08,03,YEAR);
+659        else if DISASTER='蘇迪勒颱風' then END=mdy(08,09,YEAR);
+660        else if substr(DISASTER,3,6)='花颱風' then END=mdy(08,03,YEAR);
+661
+662        if find(DISASTER,'潭美及康芮')^=0 then EVENT_NAME='Trami_Kong-Rey';
+663        else if find(DISASTER,'尼莎暨海棠')^=0 then EVENT_NAME='Nesat_Haitang';
+664        else if find(DISASTER,'帕布及梧提')^=0 then EVENT_NAME='Pabuk_Wutip';
+665        else if find(DISASTER,'南修及萊羅克')^=0 then EVENT_NAME='Namtheun_Lionrock';
+666        else if find(DISASTER,'凡那比')^=0 then EVENT_NAME='Fanapi';
+667        else if find(DISASTER,'丹娜絲')^=0 then EVENT_NAME='Danas';
+668        else if find(DISASTER,'天兔')^=0 then EVENT_NAME='Usagi';
+669        else if find(DISASTER,'天秤')^=0 then EVENT_NAME='Tembin';
+670        else if find(DISASTER,'卡玫基')^=0 then EVENT_NAME='Kalmaegi';
+671        else if find(DISASTER,'尼伯特')^=0 then EVENT_NAME='Nepartak';
+672        else if find(DISASTER,'白鹿')^=0 then EVENT_NAME='Bailu';
+673        else if find(DISASTER,'米勒')^=0 then EVENT_NAME='Melor';
+674        else if find(DISASTER,'米塔')^=0 then EVENT_NAME='Mitag';
+675        else if find(DISASTER,'米雷')^=0 then EVENT_NAME='Meari';
+676        else if find(DISASTER,'艾利')^=0 then EVENT_NAME='Aere';
+677        else if find(DISASTER,'杜鵑')^=0 then EVENT_NAME='Dujuan';
+678        else if find(DISASTER,'辛樂克')^=0 then EVENT_NAME='Sinlaku';
+679        else if find(DISASTER,'昌鴻')^=0 then EVENT_NAME='Chan-hom';
+680        else if find(DISASTER,'芭瑪')^=0 then EVENT_NAME='Parma';
+681        else if find(DISASTER,'南瑪都')^=0 then EVENT_NAME='Nanmadol';
+682        else if find(DISASTER,'哈吉貝')^=0 then EVENT_NAME='Hagibis';
+683        else if find(DISASTER,'柯羅莎')^=0 then EVENT_NAME='Krosa';
+684        else if find(DISASTER,'珍珠')^=0 then EVENT_NAME='Chanchu';
+685        else if find(DISASTER,'泰利')^=0 then EVENT_NAME='Talim';
+686        else if find(DISASTER,'海馬')^=0 then EVENT_NAME='Haima';
+687        else if find(DISASTER,'海棠')^=0 then EVENT_NAME='Haitang';
+688        else if find(DISASTER,'納坦')^=0 then EVENT_NAME='Nock-ten';
+689        else if find(DISASTER,'閃電')^=0 then EVENT_NAME='Atsani';
+690        else if find(DISASTER,'馬莎')^=0 then EVENT_NAME='Matsa';
+691        else if find(DISASTER,'敏督利')^=0 then EVENT_NAME='Mindulle';
+692        else if find(DISASTER,'梅姬')^=0 then EVENT_NAME='Megi';
+693        else if find(DISASTER,'莫拉克')^=0 then EVENT_NAME='Morakot';
+694        else if find(DISASTER,'莫蘭蒂')^=0 then EVENT_NAME='Meranti';
+695        else if find(DISASTER,'麥德姆')^=0 then EVENT_NAME='Matmo';
+696        else if find(DISASTER,'圓規')^=0 then EVENT_NAME='Kompasu';
+697        else if find(DISASTER,'聖帕')^=0 then EVENT_NAME='Sepat';
+698        else if find(DISASTER,'瑪莉亞')^=0 then EVENT_NAME='Maria';
+699        else if find(DISASTER,'碧利斯')^=0 then EVENT_NAME='Bilis';
+700        else if find(DISASTER,'鳳凰')^=0 then EVENT_NAME='Fung-wong';
+701        else if find(DISASTER,'蓮花')^=0 then EVENT_NAME='Linfa';
+702        else if find(DISASTER,'龍王')^=0 then EVENT_NAME='Longwang';
+703        else if find(DISASTER,'薔蜜')^=0 then EVENT_NAME='Jangmi';
+704        else if find(DISASTER,'蘇力')^=0 then EVENT_NAME='Soulik';
+705        else if find(DISASTER,'蘇拉')^=0 then EVENT_NAME='Saola';
+706        else if find(DISASTER,'蘇迪勒')^=0 then EVENT_NAME='Soudelor';
+707        else if find(DISASTER,'凱米')^=0 then EVENT_NAME='Kaemi';
+708        else if find(DISASTER,'寶發')^=0 then EVENT_NAME='Bopha';
+709        else if find(DISASTER,'韋帕')^=0 then EVENT_NAME='Wipha';
+710        else if find(DISASTER,'山竹')^=0 then EVENT_NAME='Mangkhut';
+711        else if find(DISASTER,'天鴿')^=0 then EVENT_NAME='Hato';
+712        else if find(DISASTER,'米克拉')^=0 then EVENT_NAME='Mekkhala';
+713        else if find(DISASTER,'利奇馬')^=0 then EVENT_NAME='Lekima';
+714        else if find(DISASTER,'哈格比')^=0 then EVENT_NAME='Hagupit';
+715        else if find(DISASTER,'桑達')^=0 then EVENT_NAME='Songda';
+716        else if find(DISASTER,'馬勒卡')^=0 then EVENT_NAME='Malakas';
+717        else if find(DISASTER,'康森')^=0 then EVENT_NAME='Conson';
+718        else if find(DISASTER,'璨樹')^=0 then EVENT_NAME='Chanthu';
+719        else if substr(DISASTER,3,6)='花颱風' then EVENT_NAME='In-Fa';
+720
+721        keep DISASTER CROP_DISASTER1 CROP_DISASTER2 YEAR DISASTER_GROUP DISASTER_SUB_GROUP1 DISASTER_SUB_GROUP2
+722        DISASTER_MAIN_TYPE1 DISASTER_MAIN_TYPE2
+723        DISASTER_SUB_TYPE1 DISASTER_SUB_TYPE2
+724        DISASTER_SUB_SUB_TYPE1 DISASTER_SUB_SUB_TYPE2
+725        START END EVENT_NAME DISASTER_NO;
+726        run;
+NOTE: DATA WORK.ALLD
+
+
+NOTE: There were 76 observations read from the data set WORK.ALL1.
+NOTE: The data set WORK.ALLD has 76 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.12 seconds
+  cpu   0.12 seconds
+727
+728        proc sort data=all;by DISASTER YEAR;run;
+NOTE: PROC SORT data=WORK.ALL
+
+NOTE: There were 76 observations read from the data set WORK.ALL.
+NOTE: The data set WORK.ALL has 76 observations and 14 variables.
+NOTE: PROC SORT statement used.
+729        proc sort data=alld;by DISASTER YEAR;run;
+NOTE: PROC SORT data=WORK.ALLD
+
+NOTE: There were 76 observations read from the data set WORK.ALLD.
+NOTE: The data set WORK.ALLD has 76 observations and 17 variables.
+NOTE: PROC SORT statement used.
+730        data all_disaster;merge all(in=a) alld;
+731        by DISASTER YEAR;if a=1;
+732        if YEAR=2003 then EST_LOSS_Q=EST_LOSS_Q/1000;
+733        keep
+734        YEAR COUNTY CROP_TYPE CROP_GROUP CROP_CLASS CROP
+735        FIELD_AREA DAMAGED_PERCENTAGE DAMAGED_AREA
+736        EST_LOSS_Q EST_LOSS_V CROP_DISASTER1 CROP_DISASTER2
+737        DISASTER_GROUP DISASTER_SUB_GROUP1 DISASTER_SUB_GROUP2
+738        DISASTER_MAIN_TYPE1 DISASTER_MAIN_TYPE2
+739        DISASTER_SUB_TYPE1 DISASTER_SUB_TYPE2
+740        DISASTER_SUB_SUB_TYPE1 DISASTER_SUB_SUB_TYPE2
+741        START END EVENT_NAME BOTANICAL_NAME DISASTER_NO;
+742        run;
+NOTE: DATA WORK.ALL_DISASTER
+
+
+NOTE: There were 76 observations read from the data set WORK.ALL.
+NOTE: There were 76 observations read from the data set WORK.ALLD.
+NOTE: The data set WORK.ALL_DISASTER has 76 observations and 27 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+743
+744        data damage.all_disaster;
+745        retain DISASTER_NO CROP_DISASTER1 CROP_DISASTER2
+746        DISASTER_GROUP DISASTER_SUB_GROUP1 DISASTER_SUB_GROUP2
+747        DISASTER_MAIN_TYPE1 DISASTER_MAIN_TYPE2
+748        DISASTER_SUB_TYPE1 DISASTER_SUB_TYPE2
+749        DISASTER_SUB_SUB_TYPE1 DISASTER_SUB_SUB_TYPE2 EVENT_NAME
+750        YEAR START END COUNTY REGION CROP_TYPE CROP_GROUP CROP_CLASS CROP BOTANICAL_NAME
+751        FIELD_AREA DAMAGED_PERCENTAGE DAMAGED_AREA
+752        EST_LOSS_Q EST_LOSS_V ;
+753        set all_disaster;
+754        if COUNTY in ('Penghu','Kinmen') then REGION='Outer_island';
+755        else if COUNTY in ('Taichung','Changhua','Nantou','Yunlin') then REGION='Central';
+756        else if COUNTY in ('Taipei','Taoyuan','Hsinchu','Miaoli','Keelung') then REGION='Northern';
+757        else if COUNTY in ('Chiayi','Tainan' ,'Kaohsiung','Pingtung') then REGION='Southern';
+758        else REGION='Eastern';
+759        run;
+NOTE: DATA DAMAGE.ALL_DISASTER
+
+
+NOTE: There were 76 observations read from the data set WORK.ALL_DISASTER.
+NOTE: The data set DAMAGE.ALL_DISASTER has 76 observations and 28 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+760
+761
+762        /*data clean*/
+763        proc sort data=damage.all_disaster out=disaster1 nodupkey;
+764        by disaster_no;run;/*257*/
+NOTE: PROC SORT data=DAMAGE.ALL_DISASTER
+
+NOTE: There were 76 observations read from the data set DAMAGE.ALL_DISASTER.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.DISASTER1 has 76 observations and 28 variables.
+NOTE: PROC SORT statement used.
+765        /*災害種類次數*/
+766        proc freq data=disaster1;
+767        table crop_disaster1;
+768        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+769
+770        data disaster_cleaned;set damage.all_disaster;
+771        if region="Outer_island" then delete;
+772        if field_area>=5;
+773        if damaged_percentage=0 or damaged_area=0 then delete;
+774        if CROP_DISASTER1 in ('Pest','Earthquake','Unusual_wind','Unusual_climate','Grafting_pear_damage','Foehn',
+775        'High_temperature','Tornado','Hail','Frost') then delete;
+776        if CROP in ('Other_Coarse_Grains','Other_Special_Crops','Other_Citrus','Other_Fruits','Other_Vegetables'
+777        'Other_Cut_Flowers', 'Nuseries','Forage_Crops') then delete;
+778        run;
+NOTE: DATA WORK.DISASTER_CLEANED
+
+
+NOTE: There were 76 observations read from the data set DAMAGE.ALL_DISASTER.
+NOTE: The data set WORK.DISASTER_CLEANED has 56 observations and 28 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+779        data damage.disaster_cleaned;set disaster_cleaned;run;
+NOTE: DATA DAMAGE.DISASTER_CLEANED
+
+
+NOTE: There were 56 observations read from the data set WORK.DISASTER_CLEANED.
+NOTE: The data set DAMAGE.DISASTER_CLEANED has 56 observations and 28 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+780
+781        /*export sas dataset to CSV file*/
+782        proc export data=damage.all_disaster
+783             outfile="./crop_disaster_raw.csv"
+784             dbms=csv
+785             replace;
+786        run;
+NOTE: PROC EXPORT data=DAMAGE.ALL_DISASTER outfile=./crop_disaster_raw.csv
+
+76 records created in ./crop_disaster_raw.csv from DAMAGE.ALL_DISASTER.
+NOTE: "./crop_disaster_raw.csv" file was successfully created.
+787
+788        proc export data=damage.disaster_cleaned
+789             outfile="./crop_disaster_cleaned.csv"
+790             dbms=csv
+791             replace;
+792        run;
+NOTE: PROC EXPORT data=DAMAGE.DISASTER_CLEANED outfile=./crop_disaster_cleaned.csv
+
+56 records created in ./crop_disaster_cleaned.csv from DAMAGE.DISASTER_CLEANED.
+NOTE: "./crop_disaster_cleaned.csv" file was successfully created.
+793

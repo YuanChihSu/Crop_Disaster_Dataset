@@ -1,0 +1,11 @@
+                                                   The Jenner System             13:33 Saturday, November 28, 2026     1
+
+                                                   The FREQ Procedure
+
+                                                                    Cumulative    Cumulative
+                        CROP_DISASTER1    Frequency    Percent     Frequency      Percent
+                        -----------------------------------------------------------------------
+                        Cold_wave                19     25.00           19        25.00
+                        Drought                  19     25.00           38        50.00
+                        Strong_wind              19     25.00           57        75.00
+                        Typhoon                  19     25.00           76       100.00

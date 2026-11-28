@@ -1,0 +1,699 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Stand-ins for the data the repo's import macros produce from the
+5             Central Weather Bureau CSV downloads. */
+6          options dlcreatedir;
+7          libname station './station';
+NOTE: Library STATION was created.
+NOTE: Library STATION assigned path=./station.
+8          libname weather './weather';
+NOTE: Library WEATHER was created.
+NOTE: Library WEATHER assigned path=./weather.
+9
+10         /* station list: C_ALTITUDE is blank for agricultural stations */
+11         data station.all_station;
+12         length scode $6 county $10 c_altitude $8;
+13         infile datalines dsd truncover;
+14         input scode $ county $ c_altitude $ altitude longitude latitude;
+15         datalines;
+22         ;
+23         run;
+NOTE: DATA STATION.ALL_STATION
+
+NOTE: Processing inline DATALINES (6 lines)
+
+NOTE: The data set STATION.ALL_STATION has 6 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+24
+25         /* raw agricultural-station rows as PROC IMPORT returns them (text, VAR1-VAR13) */
+26         data ag_climate;
+27         length var1 $6 var2-var13 $12;
+28         do s=1 to 2;
+29           var1=scan('C0A520 C0A530',s,' ');
+30           do d=1 to 15;
+31             var2=put(mdy(3,d,2019),yymmdd10.);
+32             var3=strip(put(18+d/5+s,5.1));
+33             var4=strip(put(24+d/5+s,5.1));
+34             var5=strip(put(12+d/5+s,5.1));
+35             var6=strip(put(70+d,5.1));
+36             var7=strip(put(2+mod(d,3),5.1));
+37             var8=strip(put(30*mod(d,12),5.1));
+38             var9=strip(put(mod(d,4)*2.5,5.1));
+39             var10=strip(put(4+mod(d,5),5.1));
+40             var11=strip(put(10+mod(d,7),5.1));
+41             var12=strip(put(2+mod(d,3)/2,5.1));
+42             var13=' ';
+43             if s=2 and d=7 then call missing(var3);
+44             output;
+45           end;
+46         end;
+47         drop s d;
+48         run;
+NOTE: DATA WORK.AG_CLIMATE
+
+
+NOTE: The data set WORK.AG_CLIMATE has 30 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+49
+50         /* non-agricultural station rows, as left by %import_nag (merged with the station list) */
+51         data weather.nag_climate;
+52         length scode $6 county $10 date $10;
+53         do s=1 to 3;
+54           scode=scan('466850 467410 467550',s,' ');
+55           county=scan('臺北市 臺南市 南投縣',s,' ');
+56           altitude=scan('5.3 14.0 2413.4',s,' ')+0;
+57           longitude=121; latitude=24;
+58           do d=1 to 10;
+59             date=put(mdy(3,d,2019),yymmdd10.);
+60             meanT=19+d/4+s; maxT=25+d/4+s; minT=13+d/4+s;
+61             RH=75+d; meanWS=1.5+mod(d,3); meanWD=20*d;
+62             SSH=3+mod(d,6); RAD=8+mod(d,9); EVAP=2+mod(d,4)/2;
+63             if s=2 and d=3 then meanT=99; /* unusual value, removed by the range check */
+64             output;
+65           end;
+66         end;
+67         drop s d;
+68         run;
+NOTE: DATA WEATHER.NAG_CLIMATE
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+
+NOTE: The data set WEATHER.NAG_CLIMATE has 30 observations and 15 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+69
+70         libname station './station';
+NOTE: Library STATION assigned path=./station.
+71         libname weather './weather';
+NOTE: Library WEATHER assigned path=./weather.
+72
+73         /*agricultural station weather data pre-process*/
+74         data ag_climate;set ag_climate;
+75         rename var1=scode
+76                     var2=date;
+77         meanT=var3+0;
+78         maxT=var4+0;
+79         minT=var5+0;
+80         rh=var6+0;
+81         meanWS=var7+0;
+82         meanWD=var8+0;
+83         PREC=var9+0;
+84         SSH=var10+0;
+85         RAD=var11+0;
+86         EVAP=var12+0;
+87         drop var3-var13;
+88         run;
+NOTE: DATA WORK.AG_CLIMATE
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      77:7   78:6   79:6   80:4   81:8   82:8   83:6   84:5   85:5   86:6
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      1 at 77:11
+
+NOTE: There were 30 observations read from the data set WORK.AG_CLIMATE.
+NOTE: The data set WORK.AG_CLIMATE has 30 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+89         data weather.ag_climate;set ag_climate;run;
+NOTE: DATA WEATHER.AG_CLIMATE
+
+
+NOTE: There were 30 observations read from the data set WORK.AG_CLIMATE.
+NOTE: The data set WEATHER.AG_CLIMATE has 30 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+90         data agstation;set station.all_station;
+91         if c_altitude=' ';
+92         run;
+NOTE: DATA WORK.AGSTATION
+
+
+NOTE: There were 6 observations read from the data set STATION.ALL_STATION.
+NOTE: The data set WORK.AGSTATION has 2 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+93         proc sort data=agstation;by scode;run;
+NOTE: PROC SORT data=WORK.AGSTATION
+
+NOTE: There were 2 observations read from the data set WORK.AGSTATION.
+NOTE: The data set WORK.AGSTATION has 2 observations and 6 variables.
+NOTE: PROC SORT statement used.
+94         proc sort data=weather.ag_climate;by scode;run;
+NOTE: PROC SORT data=WEATHER.AG_CLIMATE
+
+NOTE: There were 30 observations read from the data set WEATHER.AG_CLIMATE.
+NOTE: The data set WEATHER.AG_CLIMATE has 30 observations and 12 variables.
+NOTE: PROC SORT statement used.
+95         data weather.ag_climate;merge agstation weather.ag_climate(in=aa);
+96         if aa=1;by scode;
+97         drop c_altitude;
+98         run;
+NOTE: DATA WEATHER.AG_CLIMATE
+
+
+NOTE: There were 2 observations read from the data set WORK.AGSTATION.
+NOTE: There were 30 observations read from the data set WEATHER.AG_CLIMATE.
+NOTE: The data set WEATHER.AG_CLIMATE has 30 observations and 16 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+99         data tp_ag_climate;set weather.ag_climate;
+100        year=input(substr(date,1,4),4.);
+101        month=input(substr(date,6,2),2.);
+102        if meanT=. then miss1=1;else miss1=0;
+103        if maxT=. then miss2=1;else miss2=0;
+104        if minT=. then miss3=1;else miss3=0;
+105        if RH=. then miss4=1;else miss4=0;
+106        if meanWS=. then miss5=1;else miss5=0;
+107        if meanWD=. then miss6=1;else miss6=0;
+108        if PREC=. then miss7=1;else miss7=0;
+109        if SSH=. then miss8=1;else miss8=0;
+110        if RAD=. then miss9=1;else miss9=0;
+111        if EVAP=. then miss10=1;else miss10=0;
+112        run;
+NOTE: DATA WORK.TP_AG_CLIMATE
+
+
+NOTE: There were 30 observations read from the data set WEATHER.AG_CLIMATE.
+NOTE: The data set WORK.TP_AG_CLIMATE has 30 observations and 28 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+113
+114        /*import non-agriculture station weather data CSV files*/
+115        %macro import_nag();
+116        proc printto log='log-file';run;
+117        data weather.nag_climate;set _NULL_;run;
+118        data nagstation;set station.all_station;
+119        if c_altitude^=' ';
+120        run;
+121        %do n=2 %to 908;
+122
+123        data nags;set nagstation;
+124        if _N_=&n.;
+125        call symput('code',substr(scode,1,6));
+126        run;
+127        %put &code;
+128
+129        %do y=2003 %to 2021;
+130        %do m1=1 %to 9;
+131        proc import
+132        datafile="D:\投稿\水稻坪割資料\data\氣象資料\CWB-Observation-Crawler-master\CWB-Observation-Crawler-master\data\&code.\&y.\&y.-0&m1..csv"
+133        out=S1
+134        replace
+135        dbms=CSV;
+136        run;
+137
+138        data S1;
+139        set S1;
+140        if _=0 then delete;
+141        date=put(mdy(&m1.,ObsTime,&y.),yymmdd10.);
+142        scode="&code.";
+143        meanT=temp+0;
+144        maxT=tmax+0;
+145        minT=tmin+0;
+146        RH1=rh+0;
+147        meanWS=ws+0;
+148        meanWD=wd+0;
+149        SSH=sunhr+0;
+150        RAD1=rad+0;
+151        EVAP=evapa+0;
+152        PRECrain=precp+0;
+153        keep date scode meanT maxT minT RH1 meanWS meanWD PREC SSH RAD1 EVAP;
+154        run;
+155
+156        data weather.nag_climate;set weather.nag_climate S1;run;
+157        %let n=%eval(&n.);
+158        %let y=%eval(&y.);
+159        %let m1=%eval(&m1.);
+160        %end;
+161        %end;
+162
+163        %do y=2003 %to 2021;
+164        %do m2=10 %to 12;
+165        proc import
+166        datafile="D:\投稿\水稻坪割資料\data\氣象資料\CWB-Observation-Crawler-master\CWB-Observation-Crawler-master\data\&code.\&y.\&y.-&m2..csv"
+167        out=S2
+168        replace
+169        dbms=CSV;
+170        run;
+171
+172        data S2;
+173        set S2;
+174        if _=0 then delete;
+175        date=put(mdy(&m2.,ObsTime,&y.),yymmdd10.);
+176        scode="&code.";
+177        meanT=temp+0;
+178        maxT=tmax+0;
+179        minT=tmin+0;
+180        RH1=rh+0;
+181        meanWS=ws+0;
+182        meanWD=wd+0;
+183        SSH=sunhr+0;
+184        RAD1=rad+0;
+185        EVAP=evapa+0;
+186        PRECrain=precp+0;
+187        keep date scode meanT maxT minT RH1 meanWS meanWD PREC SSH RAD1 EVAP;
+188        run;
+189
+190
+191        data weather.nag_climate;set weather.nag_climate S2;run;
+192        %let n=%eval(&n.);
+193        %let y=%eval(&y.);
+194        %let m2=%eval(&m2.);
+195        %end;
+196        %end;
+197        %end;
+198
+199        data nagstation;set station.all_station;
+200        if c_altitude^=' ';
+201        run;
+202        proc sort data=nagstation;by scode;run;
+203        proc sort data=weather.nag_climate;by scode;run;
+204        data weather.nag_climate;merge nagstation weather.nag_climate(in=aa);
+205        if aa=1;by scode;
+206        rename rh1=RH
+207                    rad1=RAD;
+208        drop c_altitude;
+209        run;
+210        %mend;
+211        /*non-agricultural station weather data pre-process*/
+212        data tp_nag_climate;set weather.nag_climate;
+213        year=input(substr(date,1,4),4.);
+214        month=input(substr(date,6,2),2.);
+215        if meanT=. then miss1=1;else miss1=0;
+216        if maxT=. then miss2=1;else miss2=0;
+217        if minT=. then miss3=1;else miss3=0;
+218        if RH=. then miss4=1;else miss4=0;
+219        if meanWS=. then miss5=1;else miss5=0;
+220        if meanWD=. then miss6=1;else miss6=0;
+221        if PREC=. then miss7=1;else miss7=0;
+222        if SSH=. then miss8=1;else miss8=0;
+223        if RAD=. then miss9=1;else miss9=0;
+224        if EVAP=. then miss10=1;else miss10=0;
+225        run;
+NOTE: DATA WORK.TP_NAG_CLIMATE
+
+NOTE: Variable PREC is uninitialized.
+
+NOTE: There were 30 observations read from the data set WEATHER.NAG_CLIMATE.
+NOTE: The data set WORK.TP_NAG_CLIMATE has 30 observations and 28 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+226
+227        /*combine agricultural and non-agricultural station weather data*/
+228        data climate_all;length county $10; informat county $10.; format county $10. date1 mmddyy10.;
+229        set  tp_ag_climate tp_nag_climate;
+230        if substr(county,1,4) in ('台北','新北','臺北','基隆') then county='Taipei';
+231        else if substr(county,1,4)='桃園' then county='Taoyuan';
+232        else if substr(county,1,4)='新竹' then county='Hsinchu';
+233        else if substr(county,1,4)='苗栗' then county='Miaoli';
+234        else if substr(county,1,4) in ('台中','臺中') then county='Taichung';
+235        else if substr(county,1,4)='彰化' then county='Changhua';
+236        else if substr(county,1,4)='南投' then county='Nantou';
+237        else if substr(county,1,4)='雲林' then county='Yunlin';
+238        else if substr(county,1,4)='嘉義' then county='Chiayi';
+239        else if substr(county,1,4) in ('台南','臺南') then county='Tainan';
+240        else if substr(county,1,4)='高雄' then county='Kaohsiung';
+241        else if substr(county,1,4)='屏東' then county='Pingtung';
+242        else if substr(county,1,4)='宜蘭' then county='Yilan';
+243        else if substr(county,1,4)='花蓮' then county='Hualien';
+244        else if substr(county,1,4) in ('台東','臺東') then county='Taitung';
+245        else if substr(county,1,4)='澎湖' then county='Penghu';
+246        else if substr(county,1,4)='金門' then county='Kinmen';
+247        else if substr(county,1,4)='連江' then county='Lienchiang';
+248
+249        if COUNTY in ('Penghu','Kinmen','Lienchiang') then REGION='Outer_island';
+250        else if COUNTY in ('Taichung','Changhua','Nantou','Yunlin') then REGION='Central';
+251        else if COUNTY in ('Taipei','Taoyuan','Hsinchu','Miaoli','Keelung') then REGION='Northern';
+252        else if COUNTY in ('Chiayi','Tainan' ,'Kaohsiung','Pingtung') then REGION='Southern';
+253        else REGION='Eastern';
+254        date1=mdy(substr(date,6,2),substr(date,9,2),substr(date,1,4));
+255        run;
+NOTE: DATA WORK.CLIMATE_ALL
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+
+NOTE: There were 30 observations read from the data set WORK.TP_AG_CLIMATE.
+NOTE: There were 30 observations read from the data set WORK.TP_NAG_CLIMATE.
+NOTE: The data set WORK.CLIMATE_ALL has 60 observations and 30 variables.
+NOTE: DATA elapsed:
+  wall  0.01 seconds
+  cpu   0.01 seconds
+256        proc sort data=climate_all;by scode year month;run;
+NOTE: PROC SORT data=WORK.CLIMATE_ALL
+
+NOTE: There were 60 observations read from the data set WORK.CLIMATE_ALL.
+NOTE: The data set WORK.CLIMATE_ALL has 60 observations and 30 variables.
+NOTE: PROC SORT statement used.
+257
+258        /*counting missing variables*/
+259        proc sql;
+260        create table missing_count as
+261        select scode, year, month,
+262        sum(miss1) as tmiss1,
+263        sum(miss2) as tmiss2,
+264        sum(miss3) as tmiss3,
+265        sum(miss4) as tmiss4,
+266        sum(miss5) as tmiss5,
+267        sum(miss6) as tmiss6,
+268        sum(miss7) as tmiss7,
+269        sum(miss8) as tmiss8,
+270        sum(miss9) as tmiss9,
+271        sum(miss10) as tmiss10
+272        from climate_all
+273        group by scode, year, month;
+274        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.MISSING_COUNT created.
+NOTE: PROC SQL statement used.
+275
+276        /*remove the empty months*/
+277        data miss_count_c1;set missing_count;
+278        if substr(scode,1,2)='C1' and month=2 and tmiss7>=28 then delete;
+279        if substr(scode,1,2)='C1' and tmiss7>=30 then delete;
+280        if substr(scode,1,2)^='C1' and month=2 and tmiss1>=28 then delete;
+281        if substr(scode,1,2)^='C1' and tmiss1>=30 then delete;
+282        keep scode year month;
+283        run;
+NOTE: DATA WORK.MISS_COUNT_C1
+
+
+NOTE: There were 5 observations read from the data set WORK.MISSING_COUNT.
+NOTE: The data set WORK.MISS_COUNT_C1 has 5 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+284
+285        data climate_c1;merge climate_all(in=aa) miss_count_c1(in=bb);
+286        by scode year month;if aa=1 and bb=1;
+287        drop year month miss1-miss10 date;
+288        run;
+NOTE: DATA WORK.CLIMATE_C1
+
+
+NOTE: There were 60 observations read from the data set WORK.CLIMATE_ALL.
+NOTE: There were 5 observations read from the data set WORK.MISS_COUNT_C1.
+NOTE: The data set WORK.CLIMATE_C1 has 60 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+289
+290        /*check and remove the unusal values*/
+291        data weather.climate_c1;set climate_c1;
+292        if meanT^=. and (meanT<-12 or meanT>=35) then delete;
+293        else if maxT^=. and (maxT<=-8 or maxT>=40.2) then delete;
+294        else if minT^=. and (minT<=-20 or minT>=32) then delete;
+295        else if RH^=. and (RH<0 or RH>100) then delete;
+296        else if meanWS^=. and (meanWS<0) then delete;
+297        else if meanWD^=. and (meanWD<0 or meanWD>360) then delete;
+298        else if PREC^=. and (PREC<0 or PREC>1402) then delete;
+299        else if SSH^=. and (SSH<0 or SSH>=13.3) then delete;
+300        else if RAD^=. and (RAD<0 or RAD>40) then delete;
+301        else if EVAP^=. and EVAP>25 then delete;
+302        rename date1=date;
+303        run;
+NOTE: DATA WEATHER.CLIMATE_C1
+
+
+NOTE: There were 60 observations read from the data set WORK.CLIMATE_C1.
+NOTE: The data set WEATHER.CLIMATE_C1 has 59 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+304
+305        /*data clean*/
+306        /*remove outliers*/
+307        proc means data=weather.climate_c1;
+308        var meanT maxT minT RH SSH RAD EVAP;
+309        output out=iqr q1= q3=/autoname;
+310        run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.IQR has 1 observations and 16 variables.
+NOTE: PROC MEANS statement used.
+311        data bound;set iqr;
+312        meanT1=meanT_q1-1.5*(meanT_q3-meanT_q1);
+313        meanT2=meanT_q3+1.5*(meanT_q3-meanT_q1);
+314        maxT1=maxT_q1-1.5*(maxT_q3-maxT_q1);
+315        maxT2=maxT_q3+1.5*(maxT_q3-maxT_q1);
+316        minT1=minT_q1-1.5*(minT_q3-minT_q1);
+317        minT2=minT_q3+1.5*(minT_q3-minT_q1);
+318        RH1=RH_q1-1.5*(RH_q3-RH_q1);
+319        RH2=RH_q3+1.5*(RH_q3-RH_q1);
+320        SSH1=SSH_q1-1.5*(SSH_q3-SSH_q1);
+321        SSH2=SSH_q3+1.5*(SSH_q3-SSH_q1);
+322        RAD1=RAD_q1-1.5*(RAD_q3-RAD_q1);
+323        RAD2=RAD_q3+1.5*(RAD_q3-RAD_q1);
+324        EVAP1=EVAP_q1-1.5*(EVAP_q3-EVAP_q1);
+325        EVAP2=EVAP_q3+1.5*(EVAP_q3-EVAP_q1);
+326        keep meanT1 meanT2 maxT1 maxT2 minT1 minT2 RH1 RH2 SSH1 SSH2 RAD1 RAD2 EVAP1 EVAP2;
+327        run;
+NOTE: DATA WORK.BOUND
+
+
+NOTE: There were 1 observations read from the data set WORK.IQR.
+NOTE: The data set WORK.BOUND has 1 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+328
+329        data bound;set bound;
+330        do i=1 to 100;
+331        output;
+332        end;run;
+NOTE: DATA WORK.BOUND
+
+
+NOTE: There were 1 observations read from the data set WORK.BOUND.
+NOTE: The data set WORK.BOUND has 100 observations and 15 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+333        data climate_c2;merge weather.climate_c1 bound;
+334        if meanT^=. and (meanT<meanT1 or meanT>meanT2) then delete;
+335        else if maxT^=. and (maxT<maxT1 or maxT>maxT2) then delete;
+336        else if minT^=. and (minT<minT1 or minT>minT2) then delete;
+337        else if RH^=. and (RH<RH1 or RH>RH2) then delete;
+338        else if SSH^=. and (SSH<SSH1 or SSH>SSH2) then delete;
+339        else if RAD^=. and (RAD<RAD1 or RAD>RAD2) then delete;
+340        else if EVAP^=. and (EVAP<EVAP1 or EVAP>EVAP2) then delete;
+341        run;
+NOTE: DATA WORK.CLIMATE_C2
+
+NOTE: MERGE statement used without BY variables. Performing positional merge (row 1 with row 1, etc.).
+NOTE: A missing value is less than every number, so comparisons were true for missing
+      values. To leave them out, write "not missing(x) and" before the comparison.
+      Each place is given by: (Number of times) at (Line):(Column).
+      42 at 334:39   41 at 335:40   41 at 336:40   41 at 337:32   41 at 338:36   41 at 339:36   41 at 340:40
+
+NOTE: There were 59 observations read from the data set WEATHER.CLIMATE_C1.
+NOTE: There were 100 observations read from the data set WORK.BOUND.
+NOTE: The data set WORK.CLIMATE_C2 has 100 observations and 32 variables.
+NOTE: DATA elapsed:
+  wall  0.01 seconds
+  cpu   0.01 seconds
+342        data climate_c2;set climate_c2;
+343        drop i meanT1 meanT2 maxT1 maxT2 minT1 minT2 RH1 RH2 SSH1 SSH2 RAD1 RAD2 EVAP1 EVAP2;run;
+NOTE: DATA WORK.CLIMATE_C2
+
+
+NOTE: There were 100 observations read from the data set WORK.CLIMATE_C2.
+NOTE: The data set WORK.CLIMATE_C2 has 100 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+344
+345        /*remove outer island stations*/
+346        data climate_c2;set climate_c2;
+347        if region="Outer_island" then delete;
+348        run;
+NOTE: DATA WORK.CLIMATE_C2
+
+
+NOTE: There were 100 observations read from the data set WORK.CLIMATE_C2.
+NOTE: The data set WORK.CLIMATE_C2 has 100 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+349
+350        /*remove stations higher than 1200 m*/
+351        data climate_c2;set climate_c2;
+352        year=year(date);
+353        month=month(date);
+354        if altitude>1200 then delete;
+355        run;
+NOTE: DATA WORK.CLIMATE_C2
+
+
+NOTE: There were 100 observations read from the data set WORK.CLIMATE_C2.
+NOTE: The data set WORK.CLIMATE_C2 has 90 observations and 19 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+356
+357        /*remove the months with more than 10 days missing values*/
+358        data miss_clean;set climate_c2;
+359        if meanT=. then miss1=1;else miss1=0;
+360        if maxT=. then miss2=1;else miss2=0;
+361        if minT=. then miss3=1;else miss3=0;
+362        if RH=. then miss4=1;else miss4=0;
+363        if meanWS=. then miss5=1;else miss5=0;
+364        if meanWD=. then miss6=1;else miss6=0;
+365        if PREC=. then miss7=1;else miss7=0;
+366        if SSH=. then miss8=1;else miss8=0;
+367        if RAD=. then miss9=1;else miss9=0;
+368        if EVAP=. then miss10=1;else miss10=0;
+369        run;
+NOTE: DATA WORK.MISS_CLEAN
+
+
+NOTE: There were 90 observations read from the data set WORK.CLIMATE_C2.
+NOTE: The data set WORK.MISS_CLEAN has 90 observations and 29 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+370
+371        proc sql;
+372        create table missing_count as
+373        select scode, year, month,
+374        sum(miss1) as tmiss1,
+375        sum(miss2) as tmiss2,
+376        sum(miss3) as tmiss3,
+377        sum(miss4) as tmiss4,
+378        sum(miss5) as tmiss5,
+379        sum(miss6) as tmiss6,
+380        sum(miss7) as tmiss7,
+381        sum(miss8) as tmiss8,
+382        sum(miss9) as tmiss9,
+383        sum(miss10) as tmiss10
+384        from miss_clean
+385        group by scode, year, month;
+386        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.MISSING_COUNT created.
+NOTE: PROC SQL statement used.
+387
+388        data missing_count_clean;set missing_count;
+389        if substr(scode,1,2)="C1" and tmiss7>10 then delete;
+390        if substr(scode,1,2)^="C1" and (tmiss1>10 or tmiss2>10 or tmiss3>10 or tmiss5>10 or tmiss6>10 or tmiss7>10)
+391        then delete;
+392        keep scode year month;
+393        run;
+NOTE: DATA WORK.MISSING_COUNT_CLEAN
+
+
+NOTE: There were 5 observations read from the data set WORK.MISSING_COUNT.
+NOTE: The data set WORK.MISSING_COUNT_CLEAN has 4 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+394
+395        proc sort data=missing_count_clean;by scode year month;run;
+NOTE: PROC SORT data=WORK.MISSING_COUNT_CLEAN
+
+NOTE: There were 4 observations read from the data set WORK.MISSING_COUNT_CLEAN.
+NOTE: The data set WORK.MISSING_COUNT_CLEAN has 4 observations and 3 variables.
+NOTE: PROC SORT statement used.
+396        proc sort data=climate_c2;by scode year month;run;
+NOTE: PROC SORT data=WORK.CLIMATE_C2
+
+NOTE: There were 90 observations read from the data set WORK.CLIMATE_C2.
+NOTE: The data set WORK.CLIMATE_C2 has 90 observations and 19 variables.
+NOTE: PROC SORT statement used.
+397
+398        data climate_clean;merge climate_c2(in=aa) missing_count_clean(in=bb);
+399        by scode year month;
+400        if aa=1 and bb=1;
+401        run;
+NOTE: DATA WORK.CLIMATE_CLEAN
+
+
+NOTE: There were 90 observations read from the data set WORK.CLIMATE_C2.
+NOTE: There were 4 observations read from the data set WORK.MISSING_COUNT_CLEAN.
+NOTE: The data set WORK.CLIMATE_CLEAN has 49 observations and 19 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+402
+403        data weather.climate_c2;set climate_clean;
+404        drop month year;run;
+NOTE: DATA WEATHER.CLIMATE_C2
+
+
+NOTE: There were 49 observations read from the data set WORK.CLIMATE_CLEAN.
+NOTE: The data set WEATHER.CLIMATE_C2 has 49 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+405
+406        data weather_c1;
+407        retain COUNTY REGION SCode Altitude Longitude Latitude Date meanT maxT minT RH
+408        meanWS meanWD PREC RAD SSH EVAP;
+409        set weather.climate_c1;
+410        rename County=COUNTY;
+411        drop rh1 rad1;
+412        run;
+NOTE: DATA WORK.WEATHER_C1
+
+WARNING: The variable rh1 in the DROP, KEEP, or RENAME list has never been referenced.
+WARNING: The variable rad1 in the DROP, KEEP, or RENAME list has never been referenced.
+
+NOTE: There were 59 observations read from the data set WEATHER.CLIMATE_C1.
+NOTE: The data set WORK.WEATHER_C1 has 59 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+413
+414        data weather_c2;
+415        retain COUNTY REGION SCode Altitude Longitude Latitude Date meanT maxT minT RH
+416        meanWS meanWD PREC RAD SSH EVAP;
+417        set weather.climate_c2;
+418        rename County=COUNTY
+419                    rh=RH
+420                    date=Date;
+421        run;
+NOTE: DATA WORK.WEATHER_C2
+
+
+NOTE: There were 49 observations read from the data set WEATHER.CLIMATE_C2.
+NOTE: The data set WORK.WEATHER_C2 has 49 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+422
+423        /*export sas dataset to CSV file*/
+424        proc export data=weather_c2
+425             outfile="./weather_cleaned.csv"
+426             dbms=csv
+427             replace;
+428        run;
+NOTE: PROC EXPORT data=WORK.WEATHER_C2 outfile=./weather_cleaned.csv
+
+49 records created in ./weather_cleaned.csv from WORK.WEATHER_C2.
+NOTE: "./weather_cleaned.csv" file was successfully created.
+429
+430        proc export data=weather_c1
+431             outfile="./weather_raw.csv"
+432             dbms=csv
+433             replace;
+434        run;
+NOTE: PROC EXPORT data=WORK.WEATHER_C1 outfile=./weather_raw.csv
+
+59 records created in ./weather_raw.csv from WORK.WEATHER_C1.
+NOTE: "./weather_raw.csv" file was successfully created.
+435
+436
