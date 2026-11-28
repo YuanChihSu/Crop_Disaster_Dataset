@@ -1,0 +1,15 @@
+{
+  "_captured_at": "2026-11-28T13:33:59.743857Z",
+  "_captured_run_id": "r_b6b6cf4750b7436990b922a883ad184a",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set DAMAGE.ALL_DISASTER has 76 observations and 28 variables.",
+    "NOTE: The data set WORK.DISASTER_CLEANED has 56 observations and 28 variables.",
+    "NOTE: \"./crop_disaster_cleaned.csv\" file was successfully created."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ]
+}

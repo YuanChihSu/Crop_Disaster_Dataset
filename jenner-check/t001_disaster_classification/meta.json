@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_disaster_classification",
+  "source_file": "disaster_data_process_v3.sas",
+  "source_blob_sha": "e73a86e498383d8bb9eaeeadb0c47d0d962497b1",
+  "source_commit": "269e76808e30c233bc9cb21336a5edb6ca8f96a3",
+  "notes": "Lines from 'data all; set damage.d92-damage.d110' to the end of the script (hazard classification, START dates, PROC FREQ, cleaning, exports). damage.d92-d110 are 4 invented rows per year in autoexec.sas standing in for the output of %csv_data; libname and export paths redirected to the working directory."
+}
